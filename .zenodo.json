@@ -1,0 +1,22 @@
+{
+  "title": "AP-Suliciu-SWE: Explicit Asymptotic-Preserving and 1D Flat-Bed Entropy-Certified Finite-Volume Solver for Shallow Water Equations with Nonlinear Manning Friction",
+  "upload_type": "software",
+  "description": "Deterministic Python/NumPy reference implementation, 18 theorem-verification unit tests, 20 1D/2D benchmarks, and figure/table reproduction pipeline accompanying the manuscript 'Asymptotic-Preserving and 1D Flat-Bed Entropy-Certified Hydrostatic Reconstruction for Shallow Water Equations with Nonlinear Manning Friction'.",
+  "creators": [
+    {
+      "name": "Bao, Yining",
+      "affiliation": "School of Hydraulic Engineering & Nanxun Innovation Institute, Zhejiang University of Water Resources and Electric Power"
+    }
+  ],
+  "keywords": [
+    "shallow water equations",
+    "Manning friction",
+    "asymptotic-preserving",
+    "hydrostatic reconstruction",
+    "Suliciu relaxation",
+    "entropy stability",
+    "finite volume method"
+  ],
+  "license": "MIT",
+  "access_right": "open"
+}

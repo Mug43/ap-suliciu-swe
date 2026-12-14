@@ -1,0 +1,13 @@
+\begin{tabular}{lrcccccc}
+\toprule
+Sweep & $N$ & $n = \tilde{n}/\varepsilon$ & Rusanov $e_1$ & MUSCL--HLL $e_1$ & HR2 $e_1$ & $|R_{\mathrm{HR2}}{-}R_{\mathrm{ex}}|$ (m) & Mass err. \\
+\midrule
+Grid ($\varepsilon{=}0.1$) & 50 & 5.0 & 0.3866 & 0.1197 & 0.0314 & 0.135 & $0$ \\
+Grid ($\varepsilon{=}0.1$) & 100 & 5.0 & 0.2360 & 0.0462 & 0.0204 & 0.085 & $8.4 \times 10^{-16}$ \\
+Grid ($\varepsilon{=}0.1$) & 200 & 5.0 & 0.1389 & 0.0185 & 0.0137 & 0.060 & $0$ \\
+\midrule
+Stiffness ($N{=}100$) & 100 & 2.5 & 0.1426 & 0.0199 & 0.0171 & 0.085 & $6.3 \times 10^{-16}$ \\
+Stiffness ($N{=}100$) & 100 & 5.0 & 0.2360 & 0.0462 & 0.0204 & 0.085 & $8.4 \times 10^{-16}$ \\
+Stiffness ($N{=}100$) & 100 & 10.0 & 0.3812 & 0.1058 & 0.0216 & 0.085 & $6.3 \times 10^{-16}$ \\
+\bottomrule
+\end{tabular}
