@@ -21,7 +21,7 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-VERSION = "v1.0.0"
+VERSION = "v1.0.0+verification.1"
 
 GENERATED_TABLE_FILES = [
     "report/generated/convergence_table.tex",
@@ -48,11 +48,8 @@ FIGURE_PDF_FILES = [
 
 
 def _sha256(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as f:
-        for chunk in iter(lambda: f.read(65536), b""):
-            h.update(chunk)
-    return h.hexdigest()
+    """Hash the generated TeX tables with LF endings as stored in Git."""
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def _run(cmd: list[str], label: str) -> None:
@@ -136,8 +133,25 @@ def _extract_key_metrics(metrics: dict) -> dict:
 
 def _parse_deterministic_macros(macro_path: Path) -> dict[str, str]:
     text = macro_path.read_text(encoding="utf-8")
-    macros = dict(re.findall(r"\\newcommand\{\\([A-Za-z0-9]+)\}\{([^}]*)\}", text))
-    return {k: v for k, v in macros.items() if not (k.endswith("Ms") or k.endswith("Sec"))}
+    macros = {}
+    for number, line in enumerate(text.splitlines(), 1):
+        if not line.strip() or line.lstrip().startswith("%"):
+            continue
+        # The exporter emits one complete definition per line. Capture the
+        # final brace, not the first brace of a nested exponent or fraction.
+        match = re.fullmatch(r"\s*\\newcommand\{\\([A-Za-z0-9]+)\}\{(.*)\}\s*", line)
+        if match is None:
+            raise ValueError(f"{macro_path}:{number}: invalid macro definition")
+        name, value = match.groups()
+        depth = 0
+        for token in re.findall(r"\\.|[{}]", value):
+            depth += (token == "{") - (token == "}")
+            if depth < 0:
+                break
+        if depth or name in macros:
+            raise ValueError(f"{macro_path}:{number}: unbalanced or duplicate {name}")
+        macros[name] = value
+    return {k: v for k, v in macros.items() if not k.endswith(("Ms", "Sec"))}
 
 
 def _parse_latex_float(val: str) -> float | None:
@@ -226,6 +240,8 @@ def verify_consistency() -> None:
 
     macro_diffs: list[str] = []
     ref_macros = ref.get("deterministic_macros", {})
+    for name in sorted(defined_macros.keys() - ref_macros.keys()):
+        macro_diffs.append(f"Unexpected deterministic macro: {name}")
     for name, ref_val in ref_macros.items():
         cur_val = defined_macros.get(name)
         if cur_val is None:
@@ -245,8 +261,8 @@ def verify_consistency() -> None:
 
     print(
         f"[reproduce] CONSISTENCY PASSED: {len(GENERATED_TEX_FILES)} generated TeX files, "
-        f"{len(FIGURE_PDF_FILES)} vector PDF figures, {len(ref_macros)} deterministic LaTeX macros, "
-        f"{len(ref_keys)} reference metrics, and {len(ref.get('generated_table_sha256', {}))} table SHA-256 hashes verified exact."
+        f"{len(FIGURE_PDF_FILES)} vector PDF files present, {len(ref_macros)} deterministic LaTeX macros, "
+        f"{len(ref_keys)} reference metrics checked with the documented tolerances, and {len(ref.get('generated_table_sha256', {}))} LF-normalized table hashes verified."
     )
 
 

@@ -1,61 +1,41 @@
 # AP-Suliciu-SWE
 
-Deterministic Python/NumPy implementation, theorem-verification suite, and complete 1D/2D benchmark & figure reproduction package accompanying:
+This Python implementation accompanies *A Manning-Friction Relaxation Finite Volume Scheme for Shallow Water Equations with Topography: Wet–Dry Energy Estimates and Diffusive-Wave Limit* by Yining Bao.
 
-> **Asymptotic-Preserving and 1D Flat-Bed Entropy-Certified Hydrostatic Reconstruction for Shallow Water Equations with Nonlinear Manning Friction**  
-> Yining Bao (School of Hydraulic Engineering & Nanxun Innovation Institute, Zhejiang University of Water Resources and Electric Power)
+The current working tree updates verification metadata and documentation for the archived v1.0.0 implementation. The numerical solver, benchmark definitions and time stepping are unchanged. For the historical release see [Zenodo v1.0.0](https://doi.org/10.5281/zenodo.25186481). To identify this revision, cite the Git commit. The release metadata files describe the original release.
 
-## Core Solvers Implemented (`src/lib/swe_solver.py`)
-- **1D `AP-Suliciu-HR1` / `HR2` / `HR2-EC` / `H05`** (`solve_1d_ap_suliciu`):
-  - Cutoff-free division-free contact-wave Manning damping factor $\theta^* \in [0, 1]$ under a friction-independent hyperbolic CFL bound.
-  - Face-first dual friction partition restoring $\mathcal{O}(\Delta x^2)$ accuracy at fixed $n > 0$ while preserving exact fixed-grid diffusive-wave AP convergence.
-  - Strict-margin $\kappa$-Zalesak positivity limiting ($\kappa = 1 - 10^{-6}$) and CFL-certified two-stage SSP-RK2 with Stage-1 retry.
-  - Optional adaptive stiff bypass (`stiff_bypass=True`, Remark 3.1 / Algorithm 1 Step 3) reducing interface flux evaluations by $75\%$ when $\max_{h>0}\gamma^{\mathrm{AP}} < 10^{-3}$.
-  - 1D global full-step RK2 discrete entropy certification (`entropy_cert=True`) via 12-step scalar bisection, with optional sharp physical speed $a^{\mathrm{hi}}$ (`sharp_hi=True`, recommended 1D default **H05**).
-- **2D Isotropic `AP-Suliciu-HR1` / `HR2`** (`solve_2d_ap_suliciu`):
-  - Center-wet gated transverse water-surface slopes with isotropic 2D vector Manning coupling (`isotropic=True`; uncoupled-1D ablation `isotropic=False`), 5-point von Neumann wet-gated dual friction partition, datum-shifted bed $\tilde{b}=b-\min b$, and exact discrete $D_4$ symmetry.
-- **Fair Baseline Comparators**:
-  - 1D/2D first-order Audusse--Rusanov + split point-implicit Manning (`solve_1d_baseline_rusanov`, `solve_2d_baseline_rusanov`).
-  - 1D first-order asymmetric viscous-corrected `AP--HLL` (`solve_1d_ap_hll`).
-  - 1D/2D second-order Van Leer hydrostatic `MUSCL--HLL` + Strang-split exact division-free Manning ODE (`solve_1d_muscl_hll`, `solve_2d_muscl_hll`).
+## Run the checks
 
-## Quick Start
-Requires Python $\ge 3.10$ and only two external packages (`numpy`, `matplotlib`):
+The reference environment was Windows with Python 3.11.9 and NumPy 2.4.6. Matplotlib is used for plots. In a fresh checkout, run
 
-```bash
-pip install -r requirements.txt
-```
+    python -m pip install -r requirements.txt
+    python reproduce.py --tests-only
+    python reproduce.py --verify-consistency
 
-### 1. Fast Verification (~4 s, single CPU core)
-Run all **18 deterministic and fixed-seed randomized theorem tests** and verify the bundled metrics, 224 LaTeX macros, 5 data tables, and 8 vector PDF figures:
+The first check runs 18 numerical tests. The second checks 51 reference entries, 224 deterministic LaTeX macros, five generated tables and the presence of eight diagnostic PDFs. The numerical tolerances remain 1e-10 relative and 1e-13 absolute for floating-point metrics. Integer counts are exact. The existing macro comparison treats two magnitudes below 1e-12 as machine-scale zeros. Table hashes normalize CRLF to LF. Nested braces in macro values are preserved.
 
-```bash
-python reproduce.py --tests-only
-python reproduce.py --verify-consistency
-```
+## Reproduce numerical results
 
-### 2. Full End-to-End Reproduction from Scratch
-Recomputes all 20 1D/2D benchmarks (including independent fine-grid $512^2$, $256^2$, and $200\times 100$ reference solutions), regenerates all LaTeX tables/macros and all 8 figures, and verifies exact numerical consistency against `artifacts/reference_manifest.json`:
+Use a fresh checkout for a cold run. The following command runs the tests, computes all 20 benchmarks, regenerates tables and diagnostic plots, and verifies the outputs.
 
-```bash
-python reproduce.py
-```
+    python reproduce.py > run.log 2>&1
 
-*(Cold run without cached `.npz` references: ~6–7 min, peak RAM `< 500 MB`; warm cached run: ~90 s.)*
+To regenerate only the numerical fields and summaries, run
 
-## Repository Structure
-- `src/lib/swe_solver.py` — 1D/2D `AP-Suliciu` solvers and baseline comparators (`H00`, `AP--HLL`, `MUSCL--HLL`).
-- `eval/prepare.py` — Core 1D benchmark specifications and independent Minmod HR--HLL fine-reference solver.
-- `tests/test_swe_theorems.py` — 18 deterministic & fixed-seed randomized unit tests covering Lemma 4.1–Theorem 4.10 and Remark 3.1.
-- `tools/run_paper_experiments.py` — Complete 20-benchmark driver and LaTeX macro/table exporter.
-- `tools/plot_paper_figures.py` — Publication figure generator (`fig1_method_schematic` through `fig7_2d_island_and_elliptical`).
-- `tools/plot_design_regime_map.py` — Physical control-volume & stiffness-regime bridge figure (`fig_design_regime_map`).
-- `reproduce.py` — One-command test, benchmark, plotting, and consistency-verification driver.
-- `artifacts/paper_metrics.json` & `artifacts/reference_manifest.json` — Verified machine-readable benchmark metrics and SHA-256 consistency manifest.
-- `report/generated/*.tex` & `report/figures/*.pdf` — Pre-generated LaTeX macros/tables and vector figures matching the manuscript.
+    python tools/run_paper_experiments.py > benchmarks.log 2>&1
 
-## Citation & Archiving
-Machine-readable metadata is provided in `CITATION.cff` and `.zenodo.json`. Once archived via GitHub Release + Zenodo, please cite the assigned Zenodo DOI alongside the published article.
+The driver writes scalar results to artifacts/paper_metrics.json and compressed arrays to artifacts/paper_experiments.npz. Arrays and reference caches are generated locally. The committed metrics reflect the Windows reference run. Timings depend on the machine. The plotting scripts reproduce the original diagnostic panels. Figure layout, numbering and additional derived metrics in the paper may differ.
+
+The command python reproduce.py --refresh-tex regenerates tables and macros from the bundled JSON without running the benchmarks. The maintenance option --save-reference **overwrites the reference manifest** and is unnecessary for reproduction.
+
+## Interpretation
+
+- The default HR2 scheme uses common wave speeds, complementary friction weights and a positivity limiter. The sharp-speed and optional low-order bypass variants are separate comparisons.
+- In one dimension, inspect ec_uncertified_steps and ec_tol_steps when using entropy_cert=True. Variable beds can fail the whole-step energy check.
+- For two-dimensional HR1, the fixed-grid vector friction limit assumes a wet transverse stencil and positive reconstructed depths. The HR2 energy and diffusion-limit results in two dimensions are numerical observations.
+- Local AP-HLL uses a hydrostatic reconstruction and a full-step split Manning update. It does not implement the nonsplit discharge balance of Bulteau et al. (2023).
+- Case 3 in eval/prepare.py restricts a 640-cell reference solution to 80 cells.
 
 ## License
-Released under the [MIT License](LICENSE).
+
+[MIT](LICENSE)

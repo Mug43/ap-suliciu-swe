@@ -1,4 +1,4 @@
-"""tools/run_paper_experiments.py —— 生成论文 v4 全部定量实验数据（严格 CFL<=0.40 审计、N=40..1280 高阶/无分区收敛、固定小 CFL 误差分离、Barenblatt 精确解析 AP 解、现实米级薄层坡面流、非对称 2D 收敛、2D V 型汇水区、椭圆土丘细网格参考、Work-Precision 含通量计数）并导出 LaTeX 宏与表。"""
+"""Run the 20 shallow-water benchmarks and export numerical summaries and TeX tables."""
 from __future__ import annotations
 
 import json
@@ -27,7 +27,7 @@ from src.lib.swe_solver import (  # noqa: E402
     solve_2d_muscl_hll,
 )
 
-CFL_CERT = 0.38  # 严格满足定理 3.4(1) 与定理 4.2 的无相交波扇熵稳定 CFL 条件 (2*0.38 = 0.76 < 0.80)
+CFL_CERT = 0.38  # Acoustic wave-fan condition: 2 * 0.38 < 0.80.
 
 
 def _boxcar_cell_avg(x: np.ndarray, dx: float, x_lo: float, x_hi: float) -> np.ndarray:
@@ -242,7 +242,7 @@ def run_high_friction_convergence_study() -> dict:
 
 
 def run_ap_epsilon_sweep_and_barenblatt() -> dict:
-    """验证定理 3.5（eps 扫频 + 全方程 n 扫频）并用精确解析 Barenblatt 自相似移动干湿前沿解作零同源偏差独立检验。"""
+    """Check interface and roughness sweeps and compare with a Barenblatt front."""
     hL, hR, bL, bR, dx, ntilde = 1.2, 1.1, 0.2, 0.15, 0.1, 0.05
     bstar = max(bL, bR)
     hLs = max(hL + bL - bstar, 0.0)
@@ -651,7 +651,7 @@ def run_work_precision_study() -> dict:
 
 
 def run_energy_and_steep_step_test() -> dict:
-    """严格在 CFL <= 0.40（满足定理 3.4(1) & 定理 4.2 波扇条件）下审计能量耗散、陡坎 O(CFL^2) 残差与平底双溃坝 HR2-EC。"""
+    """Audit energy, steep-step residuals and flat-bed HR2-EC at CFL <= 0.40."""
     N = 120
     dx = 10.0 / N
     x = (np.arange(N) + 0.5) * dx

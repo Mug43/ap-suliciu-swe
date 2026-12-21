@@ -1,8 +1,8 @@
 """src/lib/swe_solver.py —— 【L1 固化库】1D 与 2D AP-Suliciu-HR1 / AP-Suliciu-HR2 求解器及基线对照。
 
 涵盖：
-  - 1D / 2D 无除法界面内嵌非线性曼宁-Suliciu 静水重构求解器（一阶 AP-Suliciu-HR1 与二阶 AP-Suliciu-HR2）；
-  - 2D 各向同性曼宁阻尼因子（式 (27)），保证二维强摩阻极限精确收敛至各向同性曼宁扩散波方程；
+  - 1D / 2D 界面内嵌非线性曼宁摩阻的 Suliciu 静水重构求解器（HR1 与 HR2）；
+  - 2D 向量摩阻耦合，HR1 的固定网格通量极限需要全湿模板和非退化条件；
   - 经典 Audusse-Rusanov + 分裂点隐式曼宁摩阻对照基线（1D 与 2D）。
 """
 from __future__ import annotations
@@ -204,7 +204,7 @@ def _euler_stage_1d_hr2(
     )
     S_cen = -0.5 * g * (h_lp[1:-1] + h_rm[1:-1]) * (b_rm[1:-1] - b_lp[1:-1])
 
-    # 互补无除法单元中心非刚性曼宁源项：S_fric_hi = -0.5*(slope_w_{i-1}+slope_w_{i+1}) * gamma_eff_i * g*n^2*|q|*q/h^(7/3)
+    # 互补单元中心非刚性曼宁源项：S_fric_hi = -0.5*(slope_w_{i-1}+slope_w_{i+1}) * gamma_eff_i * g*n^2*|q|*q/h^(7/3)
     if n_man > 0.0 and use_friction_partition:
         h_c = np.maximum(h, 0.0)
         denom_c = np.power(h_c, 8.0 / 3.0) + (dx * g * n_man * n_man) ** 2
@@ -266,9 +266,9 @@ def solve_1d_ap_suliciu(
     stiff_bypass: bool = False,
 ) -> dict:
     """运行 1D AP-Suliciu-HR1 (order=1)、AP-Suliciu-HR2 (order=2) 或全局熵认证变体 HR2-EC (entropy_cert=True)。
-    默认 cfl=0.38 (< 0.40)，严格满足定理 4.4(1) 与定理 4.9 的无相交波扇熵稳定 CFL 条件 lambda*(a_{i-1/2}+a_{i+1/2}) <= 0.8。
+    默认 cfl=0.38 (< 0.40)，严格满足定理 4.4 与定理 4.9 的无相交波扇熵稳定 CFL 条件 lambda*(a_{i-1/2}+a_{i+1/2}) <= 0.8。
     当 stiff_bypass=True 且为一致波速 HR2 (not sharp_hi, manning_n > 0) 且所有湿单元满足 max(gamma^AP) < 1e-3
-    (Remark 3.1 / Algorithm 1 Step 3) 时，直接采纳低阶预测步 U^low，减少 75% 界面通量评估。
+    时，直接采纳低阶预测步 U^low，减少 75% 界面通量评估。
     """
     h = h0.astype(float).copy()
     q = q0.astype(float).copy()
@@ -334,7 +334,7 @@ def solve_1d_ap_suliciu(
                         ec_tol_steps += 1
             h, q = hn, qn
         else:
-            # 定理 4.7(1)：检验两阶段 CFL 条件（含熵稳定波扇界），若 Stage-1 违背则回退缩小 dt 重算 Stage-1
+            # 定理 4.7：检验两阶段 CFL 条件（含熵稳定波扇界），若 Stage-1 违背则回退缩小 dt 重算 Stage-1
             while True:
                 h1, q1, aux1 = _euler_stage_1d_hr2(
                     h, q, b_work, dx, dt, manning_n, bc, g,
@@ -365,7 +365,7 @@ def solve_1d_ap_suliciu(
             q_cand = 0.5 * (q + q2)
 
             if entropy_cert:
-                # 定理 4.9：平底由定理 4.4(1) 先验保证 Phi(0) <= 0，变床逐步后验检验 Phi(0) <= tol_ec
+                # 定理 4.9：平底由定理 4.4 先验保证 Phi(0) <= 0，变床逐步后验检验 Phi(0) <= tol_ec
                 Fh_lo, FqL_lo, FqR_lo, G_lo = aux1[5], aux1[6], aux1[7], aux1[8]
                 G_bar = 0.5 * (aux1[3] + aux2[3])
                 h_lo = h - lam * (Fh_lo[1:] - Fh_lo[:-1])
@@ -503,7 +503,7 @@ def solve_1d_baseline_rusanov(
 
 
 # --------------------------------------------------------------------------- #
-# 2D 各向同性 AP-Suliciu-HR1 / HR2 求解器（式 (25)-(30)）
+# 2D 各向同性 AP-Suliciu-HR1 / HR2 求解器
 # --------------------------------------------------------------------------- #
 def ap_suliciu_flux_2d_dir(
     hL: np.ndarray,
@@ -522,7 +522,7 @@ def ap_suliciu_flux_2d_dir(
     isotropic: bool = True,
     friction_scale: float | np.ndarray = 1.0,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    """沿法向界面计算 2D 非线性曼宁-Suliciu 通量（isotropic=True 为各向同性式 (27)；False 为方向解耦对照）。"""
+    """沿法向界面计算 2D 非线性曼宁-Suliciu 通量（isotropic=True 为向量耦合；False 为方向解耦对照）。"""
     bstar = np.maximum(bL, bR)
     hLs = np.maximum(hL + bL - bstar, 0.0)
     hRs = np.maximum(hR + bR - bstar, 0.0)
@@ -719,7 +719,7 @@ def _euler_stage_2d(
     )
     Scen_y = -0.5 * g * (hy_lp[:, 1:-1] + hy_rm[:, 1:-1]) * (by_rm[:, 1:-1] - by_lp[:, 1:-1])
 
-    # 2D 互补无除法各向同性单元中心非刚性曼宁源项（面对偶分解：gamma_cell_x + 0.5*(sigma_x_L+sigma_x_R) == 1）
+    # 2D 互补各向同性单元中心非刚性曼宁源项（面对偶分解：gamma_cell_x + 0.5*(sigma_x_L+sigma_x_R) == 1）
     if n_man > 0.0:
         h_c = np.maximum(h, 0.0)
         denom_2d = np.power(h_c, 8.0 / 3.0) + (d_ref * g * n_man * n_man) ** 2
@@ -780,7 +780,7 @@ def _euler_stage_2d(
 def _max_wave_speeds_2d(
     h: np.ndarray, qx: np.ndarray, qy: np.ndarray, b: np.ndarray, bc: str, g: float
 ) -> tuple[float, float]:
-    """按界面计算 2D 认证波速上界 max(a_x), max(a_y)，与 1D 及定理 4.10(4) 无相交波扇 CFL 严格一致。"""
+    """按界面计算 2D 认证波速上界 max(a_x), max(a_y)，用于二维无相交波扇 CFL 检验。"""
     ux = np.where(h > 0.0, qx / np.where(h > 0.0, h, 1.0), 0.0)
     uy = np.where(h > 0.0, qy / np.where(h > 0.0, h, 1.0), 0.0)
     hx = pad_2d(h, bc, 1, axis=0)
@@ -1077,7 +1077,7 @@ def solve_2d_baseline_rusanov(
 # 公平对照基线：二阶 MUSCL-HLL + Strang 精确曼宁 ODE (1D/2D) 与 1D 黏性修正 AP-HLL
 # --------------------------------------------------------------------------- #
 def _manning_exact_ode_1d(h: np.ndarray, q: np.ndarray, tau: float, n_man: float, g: float) -> np.ndarray:
-    """非线性曼宁 ODE dq/dt = -g*n^2*|q|*q/h^(7/3) 在固定 h 下的无除法精确解析解。"""
+    """非线性曼宁 ODE dq/dt = -g*n^2*|q|*q/h^(7/3) 在固定 h 下的精确解析解。"""
     if n_man <= 0.0 or tau <= 0.0:
         return q
     h73 = np.power(np.maximum(h, 0.0), 7.0 / 3.0)
@@ -1088,7 +1088,7 @@ def _manning_exact_ode_1d(h: np.ndarray, q: np.ndarray, tau: float, n_man: float
 def _manning_exact_ode_2d(
     h: np.ndarray, qx: np.ndarray, qy: np.ndarray, tau: float, n_man: float, g: float
 ) -> tuple[np.ndarray, np.ndarray]:
-    """2D 各向同性非线性曼宁 ODE dq/dt = -g*n^2*|q|*q/h^(7/3) 的无除法精确解析解。"""
+    """2D 各向同性非线性曼宁 ODE dq/dt = -g*n^2*|q|*q/h^(7/3) 的精确解析解。"""
     if n_man <= 0.0 or tau <= 0.0:
         return qx, qy
     h73 = np.power(np.maximum(h, 0.0), 7.0 / 3.0)
@@ -1204,8 +1204,11 @@ def solve_1d_ap_hll(
     g: float = 9.81,
     cfl: float = 0.45,
 ) -> dict:
-    """已发表 AP-Manning 有限体积对照基线：1D 一阶静水非对称黏性修正 AP-HLL（Berthon-Turpault 2010 / Bulteau et al. 2023）。
-    采用真实非对称 HLL 波速 s_L, s_R（n=0 时还原精确非对称 HLL，而非对称 Rusanov），并在刚性曼宁极限下通过黏性修正因子 alpha 收敛至扩散波通量。
+    """Local AP-HLL comparator with hydrostatic reconstruction and asymmetric speeds.
+
+    The viscosity correction is followed by a full-step exact Manning ODE
+    update. This split variant does not reproduce the nonsplit discharge
+    balance of Bulteau et al. (2023).
     """
     h = h0.astype(float).copy()
     q = q0.astype(float).copy()
