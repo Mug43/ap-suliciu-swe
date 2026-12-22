@@ -9,7 +9,7 @@ def check():
     q = np.zeros_like(h)
 
     def grid(a):
-        return np.tile(a, (6, 1))
+        return np.tile(a[:, None], (1, 6))
 
     for order in (1, 2):
         line = solve_1d_ap_suliciu(h, q, bed, 0.1, 0.03, 0.04, "reflective", order=order)

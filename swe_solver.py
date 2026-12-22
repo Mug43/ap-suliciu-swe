@@ -794,7 +794,7 @@ def solve_2d_ap_suliciu(
     isotropic: bool = True,
     stiff_bypass: bool = False,
 ) -> dict:
-    """Advance depth and both discharge components on a (ny, nx) mesh to T."""
+    """Advance depth and both discharge components on a (nx, ny) mesh to T."""
     h = h0.astype(float).copy()
     qx = qx0.astype(float).copy()
     qy = qy0.astype(float).copy()
