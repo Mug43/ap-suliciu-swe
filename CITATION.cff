@@ -1,9 +1,8 @@
 cff-version: 1.2.0
-message: "If you use this software or benchmark suite, please cite the accompanying manuscript and software release."
+message: "If you use this solver, please cite the accompanying manuscript and software release."
 type: software
-title: "AP-Suliciu-SWE: Solver and Reproduction Suite for Coupling Manning Friction to Contact Waves in a Well-Balanced Shallow Water Scheme: Energy Stability and Diffusive-Wave Limit"
-version: "2.0.0"
-date-released: "2026-12-25"
+title: "AP-Suliciu-SWE: A Shallow Water Solver with Contact-Wave Manning Friction"
+version: "3.0.0"
 license: MIT
 authors:
   - family-names: "Bao"

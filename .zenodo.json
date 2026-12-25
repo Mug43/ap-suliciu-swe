@@ -1,7 +1,7 @@
 {
-  "title": "AP-Suliciu-SWE: Solver and Reproduction Suite for Coupling Manning Friction to Contact Waves in a Well-Balanced Shallow Water Scheme: Energy Stability and Diffusive-Wave Limit",
+  "title": "AP-Suliciu-SWE: A Shallow Water Solver with Contact-Wave Manning Friction",
   "upload_type": "software",
-  "description": "Python and NumPy implementation of the contact-wave Manning friction scheme, with verification tests, 20 benchmark configurations, reference metrics, and figure and table generators for the article “Coupling Manning Friction to Contact Waves in a Well-Balanced Shallow Water Scheme: Energy Stability and Diffusive-Wave Limit”.",
+  "description": "Python and NumPy implementation of one- and two-dimensional well-balanced shallow water schemes with Manning friction.",
   "creators": [
     {
       "name": "Bao, Yining",
@@ -20,5 +20,5 @@
   ],
   "license": "MIT",
   "access_right": "open",
-  "version": "2.0.0"
+  "version": "3.0.0"
 }
