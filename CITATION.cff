@@ -1,15 +1,15 @@
 cff-version: 1.2.0
 message: "If you use this software or benchmark suite, please cite the accompanying manuscript and software release."
 type: software
-title: "AP-Suliciu-SWE: Asymptotic-Preserving and 1D Flat-Bed Entropy-Certified Hydrostatic Reconstruction for 1D/2D Shallow Water Equations with Nonlinear Manning Friction"
-version: "1.0.0"
-date-released: "2026-12-14"
+title: "AP-Suliciu-SWE: Solver and Reproduction Suite for Coupling Manning Friction to Contact Waves in a Well-Balanced Shallow Water Scheme: Energy Stability and Diffusive-Wave Limit"
+version: "2.0.0"
+date-released: "2026-12-25"
 license: MIT
 authors:
   - family-names: "Bao"
     given-names: "Yining"
     affiliation: "School of Hydraulic Engineering & Nanxun Innovation Institute, Zhejiang University of Water Resources and Electric Power, Hangzhou 310018, China"
-    email: "mugning1020@gmail.com"
+    orcid: "https://orcid.org/0009-0003-8660-2212"
 keywords:
   - shallow water equations
   - nonlinear Manning friction

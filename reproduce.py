@@ -1,7 +1,7 @@
-"""reproduce.py -- One-command verification and reproduction driver for AP-Suliciu-SWE (v1.0.0).
+"""reproduce.py -- One-command verification and reproduction driver for AP-Suliciu-SWE (v2.0.0).
 
 Usage:
-    python reproduce.py                      # Run 18 unit tests + all 20 1D/2D benchmarks + all 8 figures + consistency check
+    python reproduce.py                      # Run 18 unit tests + all 20 1D/2D benchmarks + diagnostics and manuscript figures + consistency check
     python reproduce.py --tests-only         # Run only the 18 theorem/randomized verification tests (~4 s)
     python reproduce.py --verify-consistency # Verify metrics, generated TeX macros/tables, and figures (<1 s)
     python reproduce.py --refresh-tex        # Regenerate report/generated/*.tex from artifacts/paper_metrics.json (<1 s)
@@ -21,7 +21,7 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-VERSION = "v1.0.0+verification.1"
+VERSION = "v2.0.0"
 
 GENERATED_TABLE_FILES = [
     "report/generated/convergence_table.tex",
@@ -295,6 +295,7 @@ def main() -> int:
     _run([py, "tools/plot_design_regime_map.py"], "4/5 Stiffness Regime Bridge Figure (fig_design_regime_map)")
     verify_consistency()
 
+    _run([py, "manuscript.py"], "Manuscript figures, tables and additional diagnostics")
     print(f"\n[reproduce] ALL 5 STAGES VERIFIED in {time.perf_counter() - t_all:.2f}s.")
     return 0
 

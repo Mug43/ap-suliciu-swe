@@ -1,8 +1,6 @@
-# AP-Suliciu-SWE
+# AP-Suliciu-SWE 2.0.0
 
-This Python implementation accompanies *A Manning-Friction Relaxation Finite Volume Scheme for Shallow Water Equations with Topography: Wet–Dry Energy Estimates and Diffusive-Wave Limit* by Yining Bao.
-
-The current working tree updates verification metadata and documentation for the archived v1.0.0 implementation. The numerical solver, benchmark definitions and time stepping are unchanged. For the historical release see [Zenodo v1.0.0](https://doi.org/10.5281/zenodo.25186481). To identify this revision, cite the Git commit. The release metadata files describe the original release.
+Reproduction software for *Coupling Manning Friction to Contact Waves in a Well-Balanced Shallow Water Scheme: Energy Stability and Diffusive-Wave Limit* by Yining Bao.
 
 ## Run the checks
 
@@ -24,7 +22,7 @@ To regenerate only the numerical fields and summaries, run
 
     python tools/run_paper_experiments.py > benchmarks.log 2>&1
 
-The driver writes scalar results to artifacts/paper_metrics.json and compressed arrays to artifacts/paper_experiments.npz. Arrays and reference caches are generated locally. The committed metrics reflect the Windows reference run. Timings depend on the machine. The plotting scripts reproduce the original diagnostic panels. Figure layout, numbering and additional derived metrics in the paper may differ.
+The driver writes scalar results to artifacts/paper_metrics.json and compressed arrays to artifacts/paper_experiments.npz. Arrays and reference caches are generated locally. The committed metrics reflect the Windows reference run. Timings depend on the machine. After a full run, regenerate the publication panels alone with python manuscript.py. See [the case map](CASES.md). The numerical implementation and benchmark driver are unchanged.
 
 The command python reproduce.py --refresh-tex regenerates tables and macros from the bundled JSON without running the benchmarks. The maintenance option --save-reference **overwrites the reference manifest** and is unnecessary for reproduction.
 

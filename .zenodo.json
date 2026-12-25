@@ -1,11 +1,12 @@
 {
-  "title": "AP-Suliciu-SWE: Explicit Asymptotic-Preserving and 1D Flat-Bed Entropy-Certified Finite-Volume Solver for Shallow Water Equations with Nonlinear Manning Friction",
+  "title": "AP-Suliciu-SWE: Solver and Reproduction Suite for Coupling Manning Friction to Contact Waves in a Well-Balanced Shallow Water Scheme: Energy Stability and Diffusive-Wave Limit",
   "upload_type": "software",
-  "description": "Deterministic Python/NumPy reference implementation, 18 theorem-verification unit tests, 20 1D/2D benchmarks, and figure/table reproduction pipeline accompanying the manuscript 'Asymptotic-Preserving and 1D Flat-Bed Entropy-Certified Hydrostatic Reconstruction for Shallow Water Equations with Nonlinear Manning Friction'.",
+  "description": "Python and NumPy implementation of the contact-wave Manning friction scheme, with verification tests, 20 benchmark configurations, reference metrics, and figure and table generators for the article “Coupling Manning Friction to Contact Waves in a Well-Balanced Shallow Water Scheme: Energy Stability and Diffusive-Wave Limit”.",
   "creators": [
     {
       "name": "Bao, Yining",
-      "affiliation": "School of Hydraulic Engineering & Nanxun Innovation Institute, Zhejiang University of Water Resources and Electric Power"
+      "affiliation": "School of Hydraulic Engineering & Nanxun Innovation Institute, Zhejiang University of Water Resources and Electric Power",
+      "orcid": "0009-0003-8660-2212"
     }
   ],
   "keywords": [
@@ -18,5 +19,6 @@
     "finite volume method"
   ],
   "license": "MIT",
-  "access_right": "open"
+  "access_right": "open",
+  "version": "2.0.0"
 }

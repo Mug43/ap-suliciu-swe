@@ -1,0 +1,187 @@
+% TikZ figure: Pure black-and-white 1D & 2D finite-volume stencils (pre-limiting)
+% Preserves physical structure (bed hatching, hydrostatic ledges b*, S_i^b, S_i^f,
+% face/cell drag partition, 5-pt wet gate, 2x3 transverse stencil T_f, normal mass flux
+% vs passive normal advection of tangential momentum) without color, shaded fills,
+% duplicate top identities, or misleading along-face tangential arrows.
+\begin{tikzpicture}[
+    x=1cm, y=1cm,
+    >=Stealth,
+    font=\footnotesize,
+    line cap=round,
+    line join=round,
+    every node/.style={inner sep=1.3pt}
+]
+
+% =============================================================================
+% PANEL (a): 1D stencil and friction partition
+% =============================================================================
+\begin{scope}[xshift=0cm, yshift=0cm]
+
+  % Bed hatching (pure black 45-deg lines)
+  \fill[pattern={Lines[angle=45, distance=4.2pt, line width=0.32pt]}, pattern color=black]
+    (0.20,0.42) -- (2.40,0.42) -- (2.40,1.90) -- (0.20,2.10) -- cycle;
+  \fill[pattern={Lines[angle=45, distance=4.2pt, line width=0.32pt]}, pattern color=black]
+    (2.40,0.42) -- (4.60,0.42) -- (4.60,1.32) -- (2.40,1.52) -- cycle;
+  \fill[pattern={Lines[angle=45, distance=4.2pt, line width=0.32pt]}, pattern color=black]
+    (4.60,0.42) -- (6.80,0.42) -- (6.80,0.84) -- (4.60,1.04) -- cycle;
+
+  % Baseline
+  \draw[black, line width=0.50pt] (0.20,0.42) -- (6.80,0.42);
+
+  % Reconstructed piecewise-linear bed & free-surface curves
+  \draw[black, line width=0.95pt] (0.20,2.10) -- (2.40,1.90);
+  \draw[black, line width=0.95pt] (2.40,1.52) -- (4.60,1.32);
+  \draw[black, line width=0.95pt] (4.60,1.04) -- (6.80,0.84);
+
+  \draw[black, line width=1.25pt] (0.20,4.68) -- (2.40,4.36);
+  \draw[black, line width=1.25pt] (2.40,4.28) -- (4.60,4.02);
+  \draw[black, line width=1.25pt] (4.60,4.08) -- (6.80,4.26);
+
+  % Vertical cell interfaces (aligned with Panel (b) top at y=4.80)
+  \draw[black, line width=0.65pt] (0.20,0.42) -- (0.20,4.80);
+  \draw[black, line width=0.80pt] (2.40,0.42) -- (2.40,4.80);
+  \draw[black, line width=0.80pt] (4.60,0.42) -- (4.60,4.80);
+  \draw[black, line width=0.65pt] (6.80,0.42) -- (6.80,4.80);
+
+  % Hydrostatic interface truncation ledges b*_{i-1/2} and b*_{i+1/2}
+  \draw[black, line width=1.65pt] (2.18,1.90) -- (2.62,1.90);
+  \node[font=\scriptsize, anchor=west, fill=white, inner sep=1pt] at (2.67,1.90) {$b^*_{i-1/2}$};
+
+  \draw[black, line width=1.65pt] (4.38,1.32) -- (4.82,1.32);
+  \node[font=\scriptsize, anchor=west, fill=white, inner sep=1pt] at (4.87,1.32) {$b^*_{i+1/2}$};
+
+  % Representative depth h_{i-1}
+  \draw[<->, black, line width=0.65pt] (0.72,2.06) -- (0.72,4.59);
+  \node[font=\scriptsize, fill=white, inner sep=1.2pt] at (0.72,3.34) {$h_{i-1}$};
+
+  % Bed & centered topography source inside hatching
+  \node[font=\scriptsize, fill=white, inner sep=1.5pt] at (1.30,1.16) {$b(x)$};
+  \node[font=\scriptsize, fill=white, inner sep=1.5pt] at (3.50,0.90) {$S_i^b$};
+
+  % Cell center markers
+  \fill[black] (1.30,2.98) circle (1.3pt);
+  \fill[black] (3.50,2.98) circle (1.7pt);
+  \fill[black] (5.70,2.98) circle (1.3pt);
+
+  % Cell-centered friction source at Cell i
+  \draw[->, black, line width=1.05pt] (3.50,3.60) -- (3.50,3.08);
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=south] at (3.50,3.63) {$\chi_i$};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=north] at (3.50,2.82) {$S_i^f$};
+
+  % Interface contact drag at x_{i-1/2} and x_{i+1/2}
+  \draw[<->, black, line width=1.10pt] (1.98,2.98) -- (2.82,2.98);
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=south] at (2.40,3.12) {$\sigma_{i-1/2}$};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=north] at (2.40,2.82) {$\Delta\pi^*$};
+
+  \draw[<->, black, line width=1.10pt] (4.18,2.98) -- (5.02,2.98);
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=south] at (4.60,3.12) {$\sigma_{i+1/2}$};
+  \node[font=\scriptsize, fill=white, inner sep=1pt, anchor=north] at (4.60,2.82) {$\Delta\pi^*$};
+
+  % Reconstructed free-surface callout placed cleanly above all vertical lines
+  \node[font=\scriptsize, anchor=south] (etalbl) at (5.70,4.96) {Reconstructed $\eta$};
+  \draw[->, black, line width=0.55pt] (etalbl.south) -- (5.70,4.22);
+
+  % Cell labels above x-axis
+  \node[font=\scriptsize] at (1.30,0.18) {Cell $i{-}1$};
+  \node[font=\scriptsize] at (3.50,0.18) {Cell $i$};
+  \node[font=\scriptsize] at (5.70,0.18) {Cell $i{+}1$};
+
+  % Bottom x-axis
+  \draw[->, black, line width=0.75pt] (0.05,-0.04) -- (7.05,-0.04) node[right, font=\scriptsize] {$x$};
+  \foreach \xx/\lbl in {2.40/$x_{i-1/2}$, 3.50/$x_i$, 4.60/$x_{i+1/2}$} {
+    \draw[black, line width=0.65pt] (\xx,-0.04) -- (\xx,-0.14);
+    \node[below=1.5pt, font=\scriptsize] at (\xx,-0.14) {\lbl};
+  }
+
+  \node[font=\small] at (3.50,-0.86) {(a) 1D stencil and friction partition};
+\end{scope}
+
+% =============================================================================
+% PANEL (b): 2D wet stencil at an x-face (wider cells, zero label occlusion)
+% =============================================================================
+\begin{scope}[xshift=7.85cm, yshift=0cm]
+
+  % Dotted grid continuation stubs
+  \foreach \yy in {0.10, 1.75, 3.45, 5.10} {
+    \draw[black, densely dotted, line width=0.30pt] (0.02,\yy) -- (0.20,\yy);
+    \draw[black, densely dotted, line width=0.30pt] (8.60,\yy) -- (8.78,\yy);
+  }
+  \foreach \xx in {0.20, 3.00, 5.80, 8.60} {
+    \draw[black, densely dotted, line width=0.30pt] (\xx,-0.08) -- (\xx,0.10);
+    \draw[black, densely dotted, line width=0.30pt] (\xx,5.10) -- (\xx,5.28);
+  }
+
+  % Subtle 3x3 Cartesian background grid
+  \foreach \xx in {0.20, 3.00, 5.80, 8.60} {
+    \draw[black, line width=0.24pt] (\xx,0.10) -- (\xx,5.10);
+  }
+  \foreach \yy in {0.10, 1.75, 3.45, 5.10} {
+    \draw[black, line width=0.24pt] (0.20,\yy) -- (8.60,\yy);
+  }
+
+  % Bold black outer border of 5-point von Neumann wet gate
+  \draw[black, line width=1.45pt]
+    (3.00,5.10) -- (5.80,5.10) -- (5.80,3.45) -- (8.60,3.45) -- (8.60,1.75)
+    -- (5.80,1.75) -- (5.80,0.10) -- (3.00,0.10) -- (3.00,1.75) -- (0.20,1.75)
+    -- (0.20,3.45) -- (3.00,3.45) -- cycle;
+
+  % Central cell (i,j) inner border & unbroken extra-bold active shared x-face (i+1/2, j)
+  \draw[black, line width=0.75pt] (3.00,1.75) rectangle (5.80,3.45);
+  \draw[black, line width=2.30pt] (5.80,1.75) -- (5.80,3.45);
+
+  % Column-wise 3-cell wet-gated transverse stencils (Columns i and i+1)
+  \draw[black, dashed, line width=0.60pt, <->] (4.40,1.06) -- (4.40,4.14);
+  \draw[black, dashed, line width=0.60pt, <->] (7.20,1.06) -- (7.20,4.14);
+
+  % Averaging bridge from D_y\eta columns to T_f on active x-face
+  \draw[black, densely dashed, line width=0.55pt] (4.40,3.80) -- (7.20,3.80);
+  \draw[black, line width=0.70pt, ->] (5.80,3.80) -- (5.80,3.48);
+  \node[font=\scriptsize] at (6.46,4.02) {$T_f$};
+
+  \node[font=\scriptsize, anchor=east] at (4.26,4.02) {$D_y\eta$};
+
+  % Cell center dots and coordinate labels (no white-box masking over borders/faces)
+  \fill[black] (4.40,4.275) circle (1.4pt);
+  \node[font=\scriptsize, above=2.5pt] at (4.40,4.35) {$(i,j{+}1)$};
+
+  \fill[black] (7.20,4.275) circle (1.4pt);
+  \node[font=\scriptsize, above=2.5pt] at (7.20,4.35) {$(i{+}1,j{+}1)$};
+
+  \fill[black] (1.60,2.60) circle (1.4pt);
+  \node[font=\scriptsize, below=3pt] at (1.60,2.52) {$(i{-}1,j)$};
+
+  \fill[black] (4.40,2.60) circle (1.7pt);
+  \node[font=\scriptsize\bfseries] at (3.70,2.60) {$(i,j)$};
+
+  \fill[black] (7.20,2.60) circle (1.4pt);
+  \node[font=\scriptsize] at (7.90,2.60) {$(i{+}1,j)$};
+
+  \fill[black] (4.40,0.925) circle (1.4pt);
+  \node[font=\scriptsize, below=2.5pt] at (4.40,0.85) {$(i,j{-}1)$};
+
+  \fill[black] (7.20,0.925) circle (1.4pt);
+  \node[font=\scriptsize, below=2.5pt] at (7.20,0.85) {$(i{+}1,j{-}1)$};
+
+  % Active x-face fluxes: BOTH strictly horizontal (normal to face)
+  % Thick filled arrow: normal mass flux F^{h,x} (vector-damped by theta_{2D})
+  \draw[->, black, line width=1.40pt] (5.30,2.90) -- (6.30,2.90);
+  \node[font=\scriptsize] at (6.51,3.18) {$F^{h,x}$};
+
+  % Thin open-head arrow: passive normal advection of tangential momentum F^{h,x} u_{\parallel,o}
+  \draw[-{Triangle[open, fill=white, length=5.8pt, width=4.8pt]}, black, line width=0.80pt]
+    (5.30,2.34) -- (6.30,2.34);
+  \node[font=\scriptsize] at (6.51,2.02) {$F^{h,x}u_{\parallel,o}$};
+
+  % Simplified 5-point wet gate callout inside upper-left cell
+  \node[align=center, font=\scriptsize] (gatelbl) at (1.58,4.28)
+    {$(\sigma^\ell,\,\chi^\ell)$};
+  \draw[->, black, line width=0.60pt] (2.22,4.28) -- (2.94,4.28);
+
+  % Mini coordinate triad in empty lower-left cell
+  \draw[->, black, line width=0.60pt] (0.90,0.50) -- (1.48,0.50) node[right, font=\tiny] {$x$};
+  \draw[->, black, line width=0.60pt] (0.90,0.50) -- (0.90,1.08) node[above, font=\tiny] {$y$};
+
+  \node[font=\small] at (4.40,-0.86) {(b) 2D wet stencil at an $x$-face};
+\end{scope}
+
+\end{tikzpicture}
